@@ -16,3 +16,13 @@ lsblk -e7 {to list the same block devices excluding all the devices with id 7, w
 top
 htop 
 ps aux
+free -h 
+id
+sudo dmesg | grep memory
+sudo dmesg -T | grep -i memory
+[ -d /sys/firmware/efi ]&&echo efi || echo bios
+sudo shutdown -h now
+
+
+echo $?
+$? is a special shell variable containing the exit status of the most recently executed command.

@@ -9,4 +9,6 @@ PCIe: Peripheral Component Interconnect Express  is a high-speed serial interfac
 • PCIe is the bus/interface (the lanes carrying the data).
 • M.2 is a common physical shape/slot 
 
-awk
+Gibibyte (GiB) 2^30{or 1024*1024*1024 bytes} {binary, base 2}
+Gigabyte (GB) 1000^3{10^9} 
+Size difference: 1 GiB equals about 1.074 GB (about 7.4% larger than a gigabyte)
