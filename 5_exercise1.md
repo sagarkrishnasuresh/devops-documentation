@@ -1,6 +1,6 @@
 # Linux Hands-On Lab: Users, Permissions, Text Filtering & Executable Scripts
 
-**Objective:** Practice core Linux administration, least-privilege permissions, text filtering (`grep`, `sed`, `awk`), and executable Python scripts.
+**Objective:** Practice core Linux administration, least-privilege permissions, text filtering (`grep`, `sed`, `awk`), executable Python scripts, and peer-to-peer SSH/SCP operations.
 
 ## Ground Rules
 - **`chmod 777` is strictly banned.** Always apply least-privilege permissions (`770`, `660`, `755`).
@@ -209,3 +209,80 @@ exit
 ```
 - `hello.py` executes cleanly from `/tmp` without typing `python3` or `./`.
 - Attempting to write to `/usr/local/bin/hello.py` returns `Permission denied`.
+
+---
+
+## Task 4: Peer-to-Peer SSH, Port Verification, UFW & SCP
+
+### 1. Verify SSH Service & Boot Persistence
+Check that `openssh-server` is installed, active, and enabled to start automatically across reboots:
+
+```bash
+sudo apt update && sudo apt install -y openssh-server
+sudo systemctl enable --now ssh
+
+systemctl is-active ssh
+systemctl is-enabled ssh
+```
+**Output:** Both commands return `active` and `enabled`.
+
+### 2. Verify Listening Port, UFW Firewall & Network Reachability
+1. Confirm `sshd` is actively listening on TCP port 22 at the OS level:
+   ```bash
+   sudo ss -tlnp | grep :22
+   ```
+2. Allow port `22/tcp` in UFW **before** enabling the firewall to prevent SSH lockout:
+   ```bash
+   sudo ufw allow 22/tcp
+   sudo ufw enable
+   sudo ufw status
+   ```
+3. Retrieve the machine's LAN IP address and verify TCP port 22 reachability from the peer machine:
+   ```bash
+   hostname -I
+   nc -zv <partner_ip> 22
+   ```
+
+### 3. Create Peer User Account & Assign `project_team` Membership
+Create a dedicated local user account for the peer on each machine and add them to `project_team` so they inherit group read/write permissions (`770`/`660`) on `/opt/devops_lab`:
+
+```bash
+sudo useradd -m -s /bin/bash <partner_user>
+sudo passwd <partner_user>
+sudo usermod -aG project_team <partner_user>
+
+getent group project_team
+```
+
+### 4. Configure Key-Based Passwordless SSH Authentication
+Generate an `ed25519` key pair locally and deploy the public key (`~/.ssh/id_ed25519.pub`) to the remote peer account's `~/.ssh/authorized_keys`:
+
+```bash
+ssh-keygen -t ed25519 -C "devops-lab"
+ssh-copy-id <partner_user>@<partner_ip>
+```
+
+### 5. Copy Remote Log File & Append Timestamp via SSH
+Log into the partner's machine without a password, copy `/opt/devops_lab/app_status.txt` into the remote home directory as `peer_copy.txt`, and append (`>>`) the current timestamp without overwriting existing lines:
+
+```bash
+ssh <partner_user>@<partner_ip>
+cp /opt/devops_lab/app_status.txt ~/peer_copy.txt
+date >> ~/peer_copy.txt
+cat ~/peer_copy.txt
+exit
+```
+
+### 6. Pull Modified File Locally via `scp`
+From the local machine, copy `~/peer_copy.txt` from the remote peer account back into the local home directory:
+
+```bash
+scp <partner_user>@<partner_ip>:~/peer_copy.txt ~/
+ls -l ~/peer_copy.txt && cat ~/peer_copy.txt
+```
+
+### Verification Results (Task 4)
+- `systemctl is-active ssh` and `systemctl is-enabled ssh` return `active` and `enabled`.
+- `ss -tlnp` confirms `sshd` listening on port `22`, and `ufw status` shows `22/tcp ALLOW`.
+- `ssh <partner_user>@<partner_ip>` authenticates cleanly via SSH key with no password prompt.
+- `~/peer_copy.txt` exists in the local home directory with all original `app_status.txt` lines intact plus the appended timestamp at the bottom.
