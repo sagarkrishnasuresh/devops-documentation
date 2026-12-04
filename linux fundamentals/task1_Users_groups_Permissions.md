@@ -36,3 +36,5 @@ if we omitted "a" from the above commands like sudo usermod -G project_team deve
 
 To look up the devops user's account details:
 getent passwd devops/tester/devops
+
+groups [user] to understand which users are in which all groups 
