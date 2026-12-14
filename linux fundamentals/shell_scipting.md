@@ -1,0 +1,1 @@
+ls,touch,man,etc
