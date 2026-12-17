@@ -17,7 +17,9 @@
 - Performed a database restore test.
 
 ## 4. Infrastructure and Application Monitoring
+- Configured Nginx to serve the production frontend and reverse-proxy API requests to FastAPI.
+- Verified Nginx service availability, HTTP request routing and backend connectivity.
 - Verified service availability and database connectivity.
-- Tested application health and Nginx reverse-proxy routing.
+- Tested application health endpoints.
 - Checked CPU load, memory and disk utilization.
-- Developed a Bash monitoring script with failure detection and desktop notifications.
+- Developed a Bash monitoring script with service failure detection and desktop notifications.
